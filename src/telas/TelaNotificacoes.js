@@ -1,8 +1,4 @@
-// ============================================================================
-// src/telas/TelaNotificacoes.js
-// Tela responsável por listar, filtrar, alternar status (lida/não lida)
-// e redirecionar o usuário para a tela relacionada à notificação.
-// ============================================================================
+// Tela de notificações
 
 import React, { useEffect, useMemo, useState } from 'react';
 import {
@@ -31,12 +27,10 @@ import {
   marcarTodasNotificacoesComoLidas,
 } from '../servicos/servicoNotificacoes';
 
-// ============================================================================
-// FUNÇÕES AUXILIARES DE FORMATAÇÃO E CONVERSÃO DE DATAS
-// ============================================================================
+// Conversão e formatação de datas
 
 /**
- * Converte valores de data do Firestore (Timestamp, String ou Date) para objeto Date válido.
+ * Converte o valor recebido em uma data válida.
  */
 function converterParaData(valor) {
   if (!valor) return null;
@@ -45,7 +39,7 @@ function converterParaData(valor) {
 }
 
 /**
- * Formata a data/hora da notificação para exibição amigável no card (ex: "Hoje, 14:30").
+ * Formata a data e a hora para exibição.
  */
 function formatarDataHoraNotificacao(timestamp) {
   const data = converterParaData(timestamp);
@@ -57,22 +51,18 @@ function formatarDataHoraNotificacao(timestamp) {
   return `${dataFormatada}, ${horaFormatada}`;
 }
 
-// ============================================================================
-// COMPONENTE PRINCIPAL DA TELA DE NOTIFICAÇÕES
-// ============================================================================
-
 export default function TelaNotificacoes({ navigation, route }) {
-  // Margem inferior segura para o final da lista não ficar atrás da barra do celular
+  // Mantém o fim da lista visível acima da barra do celular.
   const insets = useSafeAreaInsets();
 
-  // Estados para controlar abas, notificações, loading inicial e loading ao clicar em um evento
+  // Estado das abas e dos carregamentos.
   const [abaAtiva, setAbaAtiva] = useState('nao_lidas');
   const [notificacoes, setNotificacoes] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [abrindoNotificacaoId, setAbrindoNotificacaoId] = useState(null);
   const [avisoIndisponivelVisivel, setAvisoIndisponivelVisivel] = useState(false);
 
-  // Recupera o ID do usuário e a lista inicial de eventos recebida pela navegação
+  // Usa os dados da navegação ou a sessão atual.
   const idUsuario = route?.params?.idUsuario || autenticacao?.currentUser?.uid;
   const assignmentsIniciais = route?.params?.assignments || [];
   const [assignments, setAssignments] = useState(assignmentsIniciais);
@@ -82,7 +72,7 @@ export default function TelaNotificacoes({ navigation, route }) {
 
   useEffect(() => navigation.addListener('focus', () => setAbrindoNotificacaoId(null)), [navigation]);
 
-  // Mantém a lista de convocações atualizada em tempo real para abrir o evento correto ao clicar
+  // Mantém as convocações atualizadas para abrir o evento certo.
   useEffect(() => {
     if (!idUsuario) {
       setCarregandoConvocacoes(false);
@@ -105,9 +95,7 @@ export default function TelaNotificacoes({ navigation, route }) {
     };
   }, [idUsuario]);
 
-  // --------------------------------------------------------------------------
-  // 1. ESCUTA EM TEMPO REAL DAS NOTIFICAÇÕES NO FIRESTORE
-  // --------------------------------------------------------------------------
+  // Atualiza as notificações em tempo real.
   useEffect(() => {
     if (!idUsuario) {
       setCarregando(false);
@@ -126,33 +114,28 @@ export default function TelaNotificacoes({ navigation, route }) {
       }
     );
 
-    // Encerra a escuta ao desmontar a tela para evitar consumo de memória
+    // Encerra a escuta ao sair da tela.
     return () => {
       if (typeof cancelarAssinatura === 'function') cancelarAssinatura();
     };
   }, [idUsuario]);
 
-  // --------------------------------------------------------------------------
-  // 2. FILTRAGEM ENTRE AS ABAS "NÃO LIDAS" E "LIDAS"
-  // --------------------------------------------------------------------------
+  // Filtra as notificações pela aba selecionada.
   const notificacoesFiltradas = useMemo(() => {
     return notificacoes.filter((item) =>
       abaAtiva === 'nao_lidas' ? !item.lida : Boolean(item.lida)
     );
   }, [notificacoes, abaAtiva]);
 
-  // --------------------------------------------------------------------------
-  // 3. LOCALIZAÇÃO E NAVEGAÇÃO PARA O EVENTO DA NOTIFICAÇÃO
-  // --------------------------------------------------------------------------
+  // Abre o evento relacionado à notificação.
 
   /**
-   * Procura na lista de convocações (assignments) do técnico qual é o evento
-   * vinculado à notificação clicada (busca por ID ou pelo título do evento).
+   * Encontra a convocação correspondente à notificação.
    */
   const encontrarEventoDaNotificacao = (notificacao) => {
     if (!assignments || assignments.length === 0) return null;
 
-    // Notificações de convocação removida ou evento cancelado não devem abrir nenhum evento
+    // Convocações removidas e eventos cancelados não podem ser abertos.
     if (
       notificacao.tipo === 'convocacao_removida' ||
       notificacao.tipo === 'evento_cancelado'
@@ -160,7 +143,7 @@ export default function TelaNotificacoes({ navigation, route }) {
       return null;
     }
 
-    // Captura possíveis nomes de campos que guardam o ID do evento na notificação
+    // As notificações antigas podem usar nomes diferentes para o ID.
     const idEventoAlvo =
       notificacao.eventoId ||
       notificacao.eventId ||
@@ -168,7 +151,7 @@ export default function TelaNotificacoes({ navigation, route }) {
       notificacao.assignmentId ||
       notificacao.idEvento;
 
-    // 1ª Tentativa: Se a notificação tem ID do evento, busca apenas por esse ID exato
+    // Primeiro tenta encontrar pelo ID.
     if (idEventoAlvo) {
       return (
         assignments.find(
@@ -180,7 +163,7 @@ export default function TelaNotificacoes({ navigation, route }) {
       );
     }
 
-    // 2ª Tentativa (apenas para notificações antigas sem ID): busca pelo nome do evento
+    // Notificações antigas podem não ter ID; nesse caso, tenta pelo título.
     const textoNotificacao = `${notificacao.titulo || ''} ${notificacao.mensagem || ''}`.toLowerCase();
     return assignments.find(
       (a) => a.eventTitle && textoNotificacao.includes(a.eventTitle.toLowerCase())
@@ -188,10 +171,7 @@ export default function TelaNotificacoes({ navigation, route }) {
   };
 
   /**
-   * Ação executada ao clicar em cima do card da notificação:
-   * 1. Ativa o loading para evitar cliques repetidos.
-   * 2. Marca a notificação como lida no Firestore (vai para a aba "Lidas").
-   * 3. Abre a tela de detalhes do evento correspondente ou avisa se não estiver mais ativo.
+   * Marca a notificação como lida e abre o evento, se ainda estiver disponível.
    */
   const aoClicarEmNotificacao = async (notificacao) => {
     if (abrindoNotificacaoId) return;
@@ -200,7 +180,7 @@ export default function TelaNotificacoes({ navigation, route }) {
     let navegouParaEvento = false;
     setAbrindoNotificacaoId(notificacao.id);
     try {
-      // Se ainda não estiver lida, atualiza para lida (true) no banco
+      // Marca como lida, se necessário.
       if (!notificacao.lida) {
         await marcarNotificacaoComoLida(notificacao.id);
       }
@@ -221,14 +201,14 @@ export default function TelaNotificacoes({ navigation, route }) {
         return;
       }
 
-      // Localiza os dados do evento para abrir a tela de detalhes
+      // Busca os dados do evento.
       const eventoEncontrado = encontrarEventoDaNotificacao(notificacao);
 
       if (
         eventoEncontrado &&
         (eventoEncontrado.status === 'pending' || eventoEncontrado.status === 'accepted')
       ) {
-        // Serializa as datas (mesmo padrão utilizado na TelaPainelTecnico)
+        // Converte as datas para o formato usado na navegação.
         const assignmentSerializado = {
           ...eventoEncontrado,
           eventDate: converterParaData(eventoEncontrado.eventDate)?.toISOString() || null,
@@ -236,7 +216,7 @@ export default function TelaNotificacoes({ navigation, route }) {
           respondedAt: converterParaData(eventoEncontrado.respondedAt)?.toISOString() || null,
         };
 
-        // Navega diretamente para a tela de detalhes do evento do técnico
+        // Abre os detalhes do evento.
         const tempoRestante = 220 - (Date.now() - inicioCarregamento);
         if (tempoRestante > 0) {
           await new Promise((resolve) => setTimeout(resolve, tempoRestante));
@@ -246,7 +226,7 @@ export default function TelaNotificacoes({ navigation, route }) {
         });
         navegouParaEvento = true;
       } else {
-        // Convites recusados, cancelados ou removidos nunca devem abrir detalhes
+        // Não abre convites recusados, cancelados ou removidos.
         setAvisoIndisponivelVisivel(true);
       }
     } catch (erro) {
@@ -256,14 +236,10 @@ export default function TelaNotificacoes({ navigation, route }) {
     }
   };
 
-  // --------------------------------------------------------------------------
-  // 4. AÇÕES DE ALTERNAR STATUS (BOTÃO INDIVIDUAL E BOTÃO MARCAR TODAS)
-  // --------------------------------------------------------------------------
+  // Ações de leitura
 
   /**
-   * Ação do botão no canto inferior direito do card:
-   * Se estiver em "Não Lidas", marca como Lida (true).
-   * Se estiver em "Lidas", volta para Não Lida (false).
+   * Alterna o status de leitura da notificação.
    */
   const aoAlternarLeituraManual = async (notificacao) => {
     try {
@@ -275,7 +251,7 @@ export default function TelaNotificacoes({ navigation, route }) {
   };
 
   /**
-   * Marca todas as notificações como lidas de uma só vez e muda para a aba "Lidas".
+   * Marca todas como lidas e abre essa aba.
    */
   const aoMarcarTodasComoLidas = async () => {
     try {
@@ -286,12 +262,10 @@ export default function TelaNotificacoes({ navigation, route }) {
     }
   };
 
-  // --------------------------------------------------------------------------
-  // 5. RENDERIZAÇÃO DA INTERFACE (JSX)
-  // --------------------------------------------------------------------------
+  // Interface
   return (
     <View style={estilos.tela}>
-      {/* CABEÇALHO SUPERIOR */}
+      {/* Cabeçalho */}
       <View style={estilos.cabecalho}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={estilos.botaoVoltar}>
           <Feather name="arrow-left" size={22} color="#FFFFFF" />
@@ -349,7 +323,7 @@ export default function TelaNotificacoes({ navigation, route }) {
           notificacoesFiltradas.map((item) => {
             const estaAbrindo = abrindoNotificacaoId === item.id;
             return (
-              /* CARD DA NOTIFICAÇÃO (Clicar no corpo abre o evento e marca como lida) */
+              /* O card abre o evento e marca a notificação como lida. */
               <TouchableOpacity
                 key={item.id}
                 style={[estilos.card, estaAbrindo && estilos.cardAbrindo]}
@@ -398,7 +372,7 @@ export default function TelaNotificacoes({ navigation, route }) {
                     activeOpacity={0.75}
                     disabled={Boolean(abrindoNotificacaoId)}
                     onPress={(evento) => {
-                      // Impede que o clique no botão dispare o clique do card inteiro na Web/Mobile
+                      // Evita que o clique no botão também acione o card.
                       if (evento?.stopPropagation) evento.stopPropagation();
                       aoAlternarLeituraManual(item);
                     }}
@@ -471,9 +445,7 @@ export default function TelaNotificacoes({ navigation, route }) {
   );
 }
 
-// ============================================================================
-// FOLHA DE ESTILOS PADRONIZADA
-// ============================================================================
+// Estilos
 const estilos = StyleSheet.create({
   tela: {
     flex: 1,
@@ -548,7 +520,7 @@ const estilos = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#E2E8F0',
   },
-  // Destaque suave no card enquanto o evento da notificação está sendo aberto
+  // Destaque enquanto o evento abre.
   cardAbrindo: {
     opacity: 0.72,
     borderColor: CORES.buttonGold,
@@ -586,7 +558,7 @@ const estilos = StyleSheet.create({
     fontSize: 11,
     color: '#94A3B8',
   },
-  // Estilos do rodapé e do botão no canto inferior direito do card
+  // Rodapé e botão de leitura.
   cardRodapeDireito: {
     flexDirection: 'row',
     justifyContent: 'flex-end',
@@ -604,10 +576,10 @@ const estilos = StyleSheet.create({
     borderRadius: 12,
   },
   botaoStatusLida: {
-    backgroundColor: '#FEF3C7', // Fundo dourado claro para destacar ação de marcar como lida
+    backgroundColor: '#FEF3C7', // Notificação lida.
   },
   botaoStatusNaoLida: {
-    backgroundColor: '#E2E8F0', // Fundo cinza suave para devolver para não lida
+    backgroundColor: '#E2E8F0', // Notificação não lida.
   },
   textoBotaoStatus: {
     fontFamily: FONTES.bold,
@@ -631,7 +603,7 @@ const estilos = StyleSheet.create({
     color: '#64748B',
     textAlign: 'center',
   },
-  // Estilos do overlay de loading ao abrir evento e do modal de aviso de indisponibilidade
+  // Carregamento e aviso de indisponibilidade.
   overlayCarregandoEvento: {
     flex: 1,
     backgroundColor: 'rgba(16, 43, 70, 0.35)',

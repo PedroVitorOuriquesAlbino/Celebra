@@ -83,8 +83,7 @@ export async function registrarUsuario({ nomeCompleto, name, username, cpf, emai
     await setDoc(doc(bancoDados, 'usuarios', usuarioFirebase.uid), dadosPerfilInicial(usuarioFirebase.uid, nomeLimpo, emailLimpo, cpfLimpo));
     return perfilInicialParaSessao(usuarioFirebase.uid, nomeLimpo, emailLimpo, cpfLimpo);
   } catch (erro) {
-    // Se o Auth já tinha a conta, mas o documento usuarios foi apagado,
-    // recupera o cadastro usando a senha informada e recria somente o perfil.
+    // Se a conta já existe, mas o perfil não, tenta recriá-lo.
     if (erro?.code === 'auth/email-already-in-use') {
       try {
         const credencialExistente = await signInWithEmailAndPassword(autenticacao, emailLimpo, password);
@@ -99,13 +98,12 @@ export async function registrarUsuario({ nomeCompleto, name, username, cpf, emai
         await signOut(autenticacao);
       }
     }
-    // Se a conta Auth foi criada, mas o perfil não pôde ser salvo, desfaz a
-    // conta parcial para permitir que o mesmo e-mail tente se cadastrar de novo.
+    // Remove a conta parcial para permitir uma nova tentativa.
     if (usuarioCriado) {
       try {
         await deleteUser(usuarioCriado);
       } catch {
-        // A mensagem original é mais útil para o usuário neste momento.
+        // Mantém o erro original.
       }
     }
     throw new Error(erro.message?.startsWith('Informe ') ? erro.message : traduzirErroFirebase(erro));
@@ -122,8 +120,7 @@ export async function autenticarUsuario({ identifier, password }) {
     const credencialUsuario = await signInWithEmailAndPassword(autenticacao, email, password);
     const perfil = await obterPerfilUsuario(credencialUsuario.user);
 
-    // A conta do Authentication só pode acessar o app se o perfil oficial
-    // também existir e estiver ativo no Firestore.
+    // Só permite entrar com um perfil ativo no Firestore.
     if (!['ready', 'pendente_vinculo'].includes(perfil.profileStatus) || perfil.ativo !== true) {
       await signOut(autenticacao);
       throw new Error('Esta conta não possui um perfil ativo no Celebra. Procure o administrador.');

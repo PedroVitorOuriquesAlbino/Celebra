@@ -1742,10 +1742,10 @@ const salvarEdicao = async () => {
         equipeAtual={equipe}
         onClose={() => setModalEquipeVisivel(false)}
         onAdd={async (p) => {
-          // 1. Salva o profissional na equipe do evento no Firestore
+          // Adiciona o profissional à equipe.
           await repositorioEventos.adicionarProfissionaisEvento(idEvento, [p]);
 
-          // 2. Se for um convite real, dispara a notificação de Novo Evento e checa a regra de 7 e 3 dias
+          // Envia o convite e a notificação, se necessário.
           if (p.enviarConvite) {
             await notificarNovoEventoParaTecnico({
               idUsuario: p.idUsuario || p.id,
@@ -1756,7 +1756,7 @@ const salvarEdicao = async () => {
             });
           }
 
-          // 3. Atualiza a tela, fecha o modal e mostra mensagem de confirmação
+          // Atualiza a tela e confirma a inclusão.
           carregarEvento();
           setModalEquipeVisivel(false);
           mostrarSucesso(

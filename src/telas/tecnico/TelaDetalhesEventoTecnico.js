@@ -1,10 +1,3 @@
-// ============================================================================
-// src/telas/tecnico/TelaDetalhesEventoTecnico.js
-// Tela responsável por exibir todas as informações detalhadas de um evento
-// (data, horário, convidados, locais, equipe confirmada e notas de produção)
-// e permitir que o técnico aceite ou recuse convocações pendentes.
-// ============================================================================
-
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   Linking,
@@ -43,32 +36,30 @@ function converterParaData(valor) {
   return Number.isNaN(data.getTime()) ? null : data;
 }
 
-// ============================================================================
-// COMPONENTE PRINCIPAL DA TELA DE DETALHES DO EVENTO DO TÉCNICO
-// ============================================================================
+// Detalhes do evento para o técnico
 
 export default function TelaDetalhesEventoTecnico({ route, navigation }) {
-  // Calcula o espaço seguro da parte inferior do celular para não esconder o fim do convite
+  // Reserva espaço para a barra inferior do celular.
   const insets = useSafeAreaInsets();
   const espacoInferior = Math.max(insets.bottom, Platform.OS === 'ios' ? 24 : 32);
 
-  // Recupera o objeto de convocação (assignment) passado via parâmetros de navegação
+  // Convocação recebida pela navegação.
   const { assignment } = route.params || {};
 
-  // Estados de carregamento e dados complementares do evento buscados no Firestore
+  // Carregamento e dados do evento.
   const [respondendo, setRespondendo] = useState(false);
   const [eventoDetalhado, setEventoDetalhado] = useState(null);
   const [carregandoDetalhes, setCarregandoDetalhes] = useState(true);
   const [exportandoPdf, setExportandoPdf] = useState(false);
   const [statusConvite, setStatusConvite] = useState('checking');
 
-  // Estados para controle dos modais de feedback visual (sucesso e erro)
+  // Mensagens de sucesso e erro.
   const [modalSucessoVisivel, setModalSucessoVisivel] = useState(false);
   const [msgSucesso, setMsgSucesso] = useState({ titulo: '', descricao: '' });
   const [modalErroVisivel, setModalErroVisivel] = useState(false);
   const [msgErro, setMsgErro] = useState('');
 
-  // Identifica se a convocação já foi aceita pelo técnico e o nome da empresa organizadora
+  // Status da convocação e dados relacionados.
   const isAccepted = statusConvite === 'accepted';
   const canExportPdf = isAccepted && assignment?.status === 'accepted';
   const isPending = statusConvite === 'pending';
@@ -78,13 +69,10 @@ export default function TelaDetalhesEventoTecnico({ route, navigation }) {
   const idConvite = idEvento && idUsuario ? `${idEvento}_${idUsuario}` : null;
   const acessoPermitido = isAccepted || isPending;
 
-  // --------------------------------------------------------------------------
-  // 1. CARREGAMENTO DOS DADOS COMPLEMENTARES DO EVENTO NO FIRESTORE
-  // --------------------------------------------------------------------------
+  // Carrega os detalhes do evento.
 
   /**
-   * Busca os dados completos do evento (locais detalhados, equipe confirmada,
-   * notas de produção e quantidade de convidados) pelo ID do evento.
+   * Busca os detalhes do evento pelo ID.
    */
   const carregarEvento = useCallback(async () => {
     if (!idEvento) {
@@ -104,7 +92,7 @@ export default function TelaDetalhesEventoTecnico({ route, navigation }) {
     }
   }, [idEvento]);
 
-  // Verifica o convite atual antes de carregar qualquer dado do evento.
+  // Confere o convite antes de carregar o evento.
   useFocusEffect(
     useCallback(() => {
       setEventoDetalhado(null);
@@ -137,12 +125,10 @@ export default function TelaDetalhesEventoTecnico({ route, navigation }) {
     }
   }, [acessoPermitido, carregarEvento, statusConvite]);
 
-  // --------------------------------------------------------------------------
-  // 2. FUNÇÕES AUXILIARES DE FEEDBACK E RESPOSTA À CONVOCAÇÃO
-  // --------------------------------------------------------------------------
+  // Resposta à convocação e mensagens
 
   /**
-   * Exibe o modal de sucesso com título e descrição personalizados.
+   * Exibe a mensagem de sucesso.
    */
   const mostrarSucesso = (titulo, descricao) => {
     setMsgSucesso({ titulo, descricao });
@@ -150,7 +136,7 @@ export default function TelaDetalhesEventoTecnico({ route, navigation }) {
   };
 
   /**
-   * Exibe o modal de erro com a mensagem informada.
+   * Exibe uma mensagem de erro.
    */
   const mostrarErro = (mensagem) => {
     setMsgErro(mensagem);
@@ -158,8 +144,7 @@ export default function TelaDetalhesEventoTecnico({ route, navigation }) {
   };
 
   /**
-   * Registra a resposta do técnico ao convite ('accepted' para aceitar ou 'declined' para recusar),
-   * atualizando a convocação e a lista de membros escalados do evento no Firestore.
+   * Registra a resposta do técnico ao convite.
    */
   const responderConvite = async (status) => {
     setRespondendo(true);
@@ -178,7 +163,7 @@ export default function TelaDetalhesEventoTecnico({ route, navigation }) {
       if (status === 'declined') {
         console.log('[convocacao][recusa][tela] serviço concluído', { idConvite });
       }
-      // Ao recusar o evento, marca como lidas as notificações/lembretes dele e cancela alarmes locais
+      // Ao recusar, encerra os lembretes desse evento.
       if (status === 'declined' && idUsuario && idEvento) {
         await marcarNotificacoesEventoComoLidas(idUsuario, idEvento);
       }
@@ -201,20 +186,18 @@ export default function TelaDetalhesEventoTecnico({ route, navigation }) {
   };
 
   /**
-   * Fecha o modal de sucesso e retorna para a tela anterior após responder à convocação.
+   * Fecha a mensagem e volta à tela anterior.
    */
   const fecharComSucesso = () => {
     setModalSucessoVisivel(false);
     navigation.goBack();
   };
 
-  // --------------------------------------------------------------------------
-  // 3. PREPARAÇÃO E FORMATAÇÃO DOS DADOS PARA EXIBIÇÃO
-  // --------------------------------------------------------------------------
+  // Dados para exibição
 
   const titulo = eventoDetalhado?.titulo || assignment?.eventTitle || 'Evento Sem Título';
 
-  // Formata a data de início do evento no padrão DD/MM/AAAA
+  // Data do evento
   const dataInicioEventoAtual = converterParaData(eventoDetalhado?.data_inicio);
   const dataInicioEvento =
     dataInicioEventoAtual || converterParaData(assignment?.eventDate);
@@ -225,7 +208,7 @@ export default function TelaDetalhesEventoTecnico({ route, navigation }) {
     dataFormatada = formatarDataBrasilia(dataInicioEvento);
   }
 
-  // Formata o horário de início do evento no padrão HH:MMh
+  // Horário do evento
   const horaFonte =
     eventoDetalhado?.hora_inicio ||
     eventoDetalhado?.horaInicioLocal ||
@@ -239,7 +222,7 @@ export default function TelaDetalhesEventoTecnico({ route, navigation }) {
     assignment?.productionNotes ||
     'Nenhuma observação registrada.';
 
-  // Prepara e ordena cronologicamente os locais do evento pelo horário
+  // Locais em ordem de horário.
   let locaisBase = [];
   if (eventoDetalhado) {
     locaisBase =
@@ -255,8 +238,7 @@ export default function TelaDetalhesEventoTecnico({ route, navigation }) {
     (a.horaLocal || '').localeCompare(b.horaLocal || '')
   );
 
-  // Filtra apenas os profissionais confirmados ou informativos para exibição na equipe
-  // e garante que o técnico logado ("Você") apareça sempre como primeiro membro da lista
+  // Mostra a equipe confirmada e deixa o técnico atual no início da lista.
   const equipe = (eventoDetalhado?.equipe || [])
     .filter(
       (p) =>
@@ -308,12 +290,10 @@ export default function TelaDetalhesEventoTecnico({ route, navigation }) {
     }
   };
 
-  // --------------------------------------------------------------------------
-  // 4. RENDERIZAÇÃO DA INTERFACE (JSX)
-  // --------------------------------------------------------------------------
+  // Interface
   return (
     <View style={styles.screen}>
-      {/* CABEÇALHO SUPERIOR */}
+      {/* Cabeçalho */}
       <View style={styles.header}>
         <View style={styles.headerRow}>
           <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
@@ -353,7 +333,7 @@ export default function TelaDetalhesEventoTecnico({ route, navigation }) {
           </Button>
         </View>
       ) : (
-        /* CONTEÚDO PRINCIPAL COM ROLAGEM (SCROLL) */
+        /* Conteúdo do evento */
         <ScrollView
           style={styles.body}
           contentContainerStyle={[

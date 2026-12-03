@@ -1,4 +1,3 @@
-// src/componentes/ModalAdicionarProfissional.js
 import { verificarIndisponibilidadeTecnicoNaData } from '../servicos/servicoIndisponibilidade';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Modal, Switch, Text, TouchableOpacity, View } from 'react-native';
@@ -74,7 +73,7 @@ export default function ModalAdicionarProfissional({ visible, empresaId, dataEve
         const novo = await repositorioEventos.adicionarNovoItemSelect('tiposProfissional', { nome }, empresaId);
         setTipoSelecionado(novo);
       } else {
-        // Criando profissional (fantasma) em usuarios
+        // Cria um cadastro temporário para o profissional.
         const novo = await repositorioEventos.criarUsuarioTecnicoFantasma(nome, empresaId);
         setTecnicoSelecionado(novo);
       }

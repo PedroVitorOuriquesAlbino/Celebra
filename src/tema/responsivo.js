@@ -1,5 +1,4 @@
-// Hook que informa a largura atual da janela.
-// useWindowDimensions atualiza sozinho ao redimensionar o navegador ou girar o celular.
+// Atualiza a largura quando a janela ou orientação muda.
 import { useWindowDimensions } from 'react-native';
 
 export function useResponsivo() {
@@ -7,6 +6,6 @@ export function useResponsivo() {
 
   return {
     largura: width,
-    isMobile: width < 768, // abaixo de 768px tratamos como celular
+    isMobile: width < 768, // 768px é o limite para celular.
   };
 }

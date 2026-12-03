@@ -1,10 +1,9 @@
-// src/estilos/estilosNavegacao.js
 import { Platform, StyleSheet } from 'react-native';
 import { CORES, FONTES } from '../tema/cores';
 
-// Função universal para garantir o mesmo tamanho e espaçamento na Hotbar de todos os perfis
+// Mantém a barra inferior no mesmo padrão em todas as telas.
 export const obterEstiloHotbar = (insetsBottom) => {
-  // Garante um espaço mínimo de 16px, somado à área ocupada pelos botões do Android/iOS
+  // Considera o espaço dos botões do sistema.
   const espacoInferior = Math.max(insetsBottom, Platform.OS === 'ios' ? 24 : 16);
   
   return {

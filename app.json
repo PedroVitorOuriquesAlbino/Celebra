@@ -8,10 +8,16 @@
     "userInterfaceStyle": "dark",
     "backgroundColor": "#080E21",
     "ios": {
-      "supportsTablet": true
+      "bundleIdentifier": "com.celebra.app",
+      "buildNumber": "1",
+      "supportsTablet": true,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "com.celebra.app",
+      "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",

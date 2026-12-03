@@ -1,4 +1,3 @@
-// src/componentes/ModalSelecao.js
 
 import React, { useState, useMemo } from 'react';
 import { Modal, View, Text, TextInput, TouchableOpacity, ScrollView, ActivityIndicator, StyleSheet } from 'react-native';

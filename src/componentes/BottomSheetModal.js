@@ -22,7 +22,7 @@ export default function BottomSheetModal({
 }) {
   const [busca, setBusca] = useState('');
 
-  // Filtragem simples para busca
+  // Filtra as opções pela busca.
   const dadosFiltrados = [];
   for (let i = 0; i < data.length; i++) {
     const item = data[i];

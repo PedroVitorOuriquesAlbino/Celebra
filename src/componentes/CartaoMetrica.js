@@ -3,9 +3,7 @@ import { View, Text, StyleSheet } from 'react-native';
 import { Card } from 'react-native-paper';
 import { COLORS, FONTES } from '../tema/cores';
 
-/**
- * Componente de Métrica do Dashboard inspirado nas aulas de React Native Paper
- */
+// Cartão de métrica do painel.
 export default function CartaoMetrica({ valor, rotulo, mostrarIndicador = false, estilo }) {
   return (
     <Card style={[estilos.card, estilo]}>

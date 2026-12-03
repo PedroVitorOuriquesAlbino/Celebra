@@ -1,4 +1,3 @@
-// src/navegacao/NavegadorOrganizador.js
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createStackNavigator } from '@react-navigation/stack';
@@ -125,15 +124,14 @@ export default function NavegadorOrganizador({ onLogout, usuario, setCurrentUser
     [notificacoesSistema]
   );
 
-  // Inicializa canal e permissões de notificações do dispositivo do organizador
+  // Prepara as notificações do organizador.
   useEffect(() => {
     if (idUsuario) {
       inicializarNotificacoesDispositivo(idUsuario);
     }
   }, [idUsuario]);
 
-  // Monitora em tempo real os convites da empresa para garantir que qualquer recusa de técnico
-  // gere imediatamente a notificação para o organizador (no app e na barra do celular)
+  // Acompanha as recusas de convites da empresa.
   useEffect(() => {
     if (!idUsuario || !idEmpresa) return undefined;
 
@@ -147,7 +145,7 @@ export default function NavegadorOrganizador({ onLogout, usuario, setCurrentUser
     };
   }, [idUsuario, idEmpresa]);
 
-  // Escuta em tempo real a coleção 'notificacoes' do organizador e dispara banner na barra do celular
+  // Acompanha as notificações do organizador.
   useEffect(() => {
     if (!idUsuario) return undefined;
 

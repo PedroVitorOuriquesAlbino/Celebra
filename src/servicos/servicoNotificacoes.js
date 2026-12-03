@@ -1,7 +1,3 @@
-// ============================================================================
-// src/servicos/servicoNotificacoes.js
-// ATENÇÃO: Este código deve ficar APENAS em src/servicos/servicoNotificacoes.js
-// ============================================================================
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
 import * as Device from 'expo-device';
@@ -59,7 +55,7 @@ async function salvarBannersDisparadosUsuario(idUsuario, conjuntoIds) {
       JSON.stringify(listaLimitada)
     );
   } catch {
-    // Falha de armazenamento local não interrompe o fluxo de notificações
+    // O fluxo de notificações continua sem o armazenamento local.
   }
 }
 
@@ -119,8 +115,7 @@ export async function processarBannersNotificacoesUsuario(
     }
 
     if (primeiraCarga) {
-      // Na abertura da sessão, dispara na barra de notificações as recusas de convocação
-      // (ou cancelamentos) não lidas que ainda não foram exibidas na barra deste aparelho
+      // Na primeira abertura, mostra recusas e cancelamentos ainda não exibidos.
       if (
         !jaDisparouAntes &&
         (notif.tipo === 'convocacao_recusada' || notif.tipo === 'evento_cancelado')
@@ -221,7 +216,7 @@ export async function notificarRecusaConvocacaoParaOrganizador({
           if (idDestinatario) origemDestinatario = 'empresas';
         }
       } catch {
-        // Prossegue para os demais fallbacks
+        // Tenta outra forma de encontrar o organizador.
       }
     }
 
@@ -242,7 +237,7 @@ export async function notificarRecusaConvocacaoParaOrganizador({
           if (idDestinatario) origemDestinatario = 'membros';
         }
       } catch {
-        // Prossegue para o próximo fallback
+        // Tenta outra forma de encontrar o organizador.
       }
     }
 
@@ -261,8 +256,7 @@ export async function notificarRecusaConvocacaoParaOrganizador({
           if (idDestinatario) origemDestinatario = 'usuarios.papel';
         }
       } catch {
-        // Se as regras atuais do Firestore restringirem a consulta de usuarios pelo técnico,
-        // o monitoramento em tempo real do organizador criará a notificação automaticamente.
+        // Se a consulta falhar, o monitoramento do organizador cria a notificação.
       }
     }
 
@@ -330,7 +324,7 @@ export function assinarMonitoramentoRecusasOrganizador({ idEmpresa, idUsuarioOrg
           const situacaoAnterior = situacoesAnteriores.get(idConvite);
           situacoesAnteriores.set(idConvite, situacaoAtual);
 
-          // Garante que todos os convites da empresa tenham o id_usuario_organizador vinculado
+          // Vincula o organizador ao convite, se ainda não estiver informado.
           if (!convite.id_usuario_organizador) {
             updateDoc(doc(bancoDados, 'convites', idConvite), {
               id_usuario_organizador: idUsuarioOrganizador,
@@ -356,7 +350,7 @@ export function assinarMonitoramentoRecusasOrganizador({ idEmpresa, idUsuarioOrg
             const notifSnap = await getDoc(notifRef);
             if (notifSnap.exists()) continue;
 
-            // Na carga inicial, verifica se a recusa é recente (últimas 48h) para não recriar histórico antigo
+            // Ignora recusas antigas que já existiam no histórico.
             if (!mudouParaRecusadoAgora) {
               const respondidoMs =
                 typeof convite.respondido_em?.toDate === 'function'
@@ -388,7 +382,7 @@ export function assinarMonitoramentoRecusasOrganizador({ idEmpresa, idUsuarioOrg
                 }
               }
             } catch {
-              // Se não puder ler os detalhes extras do evento, usa o título padrão
+              // Sem os detalhes, mantém o título padrão.
             }
 
             const nomeTecnico = convite.nome_profissional || 'Um profissional';
@@ -483,7 +477,7 @@ export async function inicializarNotificacoesDispositivo(idUsuario) {
   }
 }
 
-// Cancela todos os alarmes locais agendados no celular quando o técnico desativa as notificações
+// Cancela os lembretes locais.
 export async function cancelarTodasNotificacoesAgendadas() {
   if (Platform.OS === 'web') return;
 
@@ -495,14 +489,14 @@ export async function cancelarTodasNotificacoesAgendadas() {
 }
 
 async function enviarPushRemotoParaUsuario(idUsuarioDestino, titulo, mensagem) {
-  // Na versão Web o navegador bloqueia chamadas diretas para a API do Expo Push (CORS)
+  // No navegador, o Expo Push é bloqueado por CORS.
   if (Platform.OS === 'web') return;
   if (Platform.OS === 'android' && isRunningInExpoGo()) return;
 
   try {
     const userSnap = await getDoc(doc(bancoDados, 'usuarios', idUsuarioDestino));
     const dadosUsuario = userSnap.data();
-    // Respeita a preferência do técnico caso ele tenha desligado as notificações
+    // Respeita a preferência de notificações do técnico.
     if (dadosUsuario?.notificacoes_eventos === false) {
       return;
     }
@@ -560,7 +554,7 @@ export async function dispararNotificacaoBarraCelular(
           sound: 'default',
         });
       } catch {
-        // Canal já configurado
+        // O canal já existe.
       }
     }
 
@@ -841,7 +835,7 @@ export async function marcarTodasNotificacoesComoLidas(listaNotificacoes = []) {
   );
 }
 
-// Marca como lidas as notificações pendentes do evento e cancela os alarmes locais no celular
+// Marca as notificações do evento como lidas e cancela os lembretes.
 export async function marcarNotificacoesEventoComoLidas(idUsuario, idEvento) {
   if (!idUsuario || !idEvento) return;
 
@@ -987,7 +981,7 @@ export async function verificarLembretesProximidadeEvento({
 }) {
   if (!idUsuario || !idEvento || !dataEvento) return;
   const statusLimpo = String(statusConfirmacao || '').toLowerCase();
-  // Não gera lembretes para eventos já recusados ou cancelados (em PT ou EN)
+  // Não lembra eventos recusados ou cancelados.
   if (
     statusLimpo.includes('recusad') ||
     statusLimpo.includes('cancelad') ||

@@ -1,4 +1,4 @@
-//"Aqui na camada de serviço do Firebase, criei duas funções: uma que normaliza a data do evento (que vem no formato brasileiro DD/MM/AAAA) para o padrão do banco (AAAA-MM-DD), e outra que usa o getDoc para buscar na coleção indisponibilidade a chave composta ID_do_Tecnico + Data. Se o documento existir, o sistema sabe que o técnico bloqueou aquele dia."
+// Converte a data para o padrão do banco e consulta a indisponibilidade do técnico.
 import {
   collection,
   deleteDoc,

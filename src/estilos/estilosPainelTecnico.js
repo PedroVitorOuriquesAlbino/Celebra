@@ -1,14 +1,9 @@
-// ============================================================================
-// src/estilos/estilosPainelTecnico.js
-// Estilos do Painel do Técnico com suporte a rolagem (scroll do mouse) na Web
-// e barra de navegação inferior sempre visível na parte de baixo da janela.
-// ============================================================================
+// Estilos do painel do técnico
 import { Platform, StyleSheet } from 'react-native';
 import { CORES, FONTES } from '../tema/cores';
 
 export const estilosPainelTecnico = StyleSheet.create({
-  // Container principal: na Web trava em 100vh para que a barra inferior fique
-  // sempre fixa no rodapé da tela e o meio role com o scroll do mouse.
+  // Mantém a barra inferior visível na Web.
   screen: {
     flex: 1,
     width: '100%',
@@ -18,8 +13,7 @@ export const estilosPainelTecnico = StyleSheet.create({
       : {}),
   },
 
-  // Estilo aplicado diretamente ao <ScrollView> na TelaPainelTecnico.js:
-  // minHeight: 0 e overflowY: 'auto' destravam a rodinha do mouse no navegador.
+  // Permite rolar o conteúdo na Web.
   mainContent: {
     flex: 1,
     minHeight: 0,
@@ -62,8 +56,7 @@ export const estilosPainelTecnico = StyleSheet.create({
     marginTop: 4,
   },
 
-  // Conteúdo interno do ScrollView: paddingBottom maior garante espaço no fim
-  // da rolagem para nenhum botão ficar escondido atrás da barra inferior.
+  // Espaço para os últimos itens não ficarem atrás da barra.
   content: {
     flexGrow: 1,
     backgroundColor: CORES.sheetBg,
@@ -147,7 +140,7 @@ export const estilosPainelTecnico = StyleSheet.create({
     paddingBottom: 32,
   },
 
-  // ESTILOS DOS CARDS DE EVENTO
+  // Cartões de evento
   eventCardOrganizer: {
     backgroundColor: CORES.cardWhite,
     borderRadius: 20,
@@ -345,7 +338,7 @@ export const estilosPainelTecnico = StyleSheet.create({
     fontSize: 14,
   },
 
-  // ESTILOS DA HOTBAR (IGUAIS AO ORGANIZADOR)
+  // Barra inferior
   tabContainer: { alignItems: 'center', justifyContent: 'center', width: 80, height: 60 },
   pilulaIconeAtivo: {
     backgroundColor: '#FCE082',
@@ -728,7 +721,7 @@ export const estilosPainelTecnico = StyleSheet.create({
     paddingHorizontal: 12,
     textAlignVertical: 'center',
   },
-  // Estilo do campo CPF travado (somente leitura) no modal de edição do perfil
+  // CPF somente leitura.
   profileFieldInputDisabledRow: {
     minHeight: 43,
     borderRadius: 10,
@@ -790,7 +783,7 @@ export const estilosPainelTecnico = StyleSheet.create({
     marginTop: 8,
   },
 
-  // Estilos complementares extraídos da TelaPainelTecnico (Agenda, Perfil, Abas e Modais de Feedback)
+  // Agenda, perfil e mensagens.
   agendaSectionContainer: {
     marginTop: 12,
   },

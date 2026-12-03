@@ -6,10 +6,10 @@ import {
   inicializarNotificacoesDispositivo,
 } from './servicoNotificacoes';
 
-// Prefixo usado no AsyncStorage para guardar a chave de notificações no aparelho
+// Chave local da preferência de notificações.
 const CHAVE_PREFERENCIA_NOTIF_PREFIXO = '@celebra:notificacoes_eventos:';
 
-// Lê do AsyncStorage se o usuário deixou as notificações ligadas ou desligadas
+// Lê a preferência salva no aparelho.
 async function lerPreferenciaNotificacaoLocal(uid) {
   try {
     const valor = await AsyncStorage.getItem(`${CHAVE_PREFERENCIA_NOTIF_PREFIXO}${uid}`);
@@ -21,12 +21,12 @@ async function lerPreferenciaNotificacaoLocal(uid) {
   }
 }
 
-// Salva no AsyncStorage a escolha do usuário para manter o estado após fechar o app
+// Salva a preferência no aparelho.
 async function salvarPreferenciaNotificacaoLocal(uid, habilitado) {
   try {
     await AsyncStorage.setItem(`${CHAVE_PREFERENCIA_NOTIF_PREFIXO}${uid}`, String(habilitado));
   } catch {
-    // Falha de armazenamento local não impede a atualização em memória.
+    // O fluxo continua mesmo se o armazenamento local falhar.
   }
 }
 
@@ -72,11 +72,11 @@ export async function obterPerfilUsuario(usuarioFirebase) {
         nomeEmpresa = dadosEmpresa.nome_fantasia || '';
       }
     } catch {
-      // O nome da empresa é complementar e não impede o login.
+      // O perfil continua disponível sem os dados da empresa.
     }
   }
 
-  // Carrega a preferência de notificações do Firestore (ou do AsyncStorage se ainda não existir no banco)
+  // Usa a preferência do banco ou, se ainda não houver, a salva no aparelho.
   let notificacoesEventos = true;
   if (typeof perfil.notificacoes_eventos === 'boolean') {
     notificacoesEventos = perfil.notificacoes_eventos;
@@ -118,7 +118,7 @@ export async function obterPerfilUsuario(usuarioFirebase) {
 
 export const getUserProfile = obterPerfilUsuario;
 
-// Atualiza apenas nome e telefone do usuário (o CPF não pode ser alterado após o cadastro)
+// Atualiza nome e telefone; o CPF não pode ser alterado.
 export async function atualizarPerfilUsuario(uid, { displayName, phone }) {
   verificarUsuarioAtual(uid);
   const nomeLimpo = typeof displayName === 'string' ? displayName.trim() : '';
@@ -136,17 +136,17 @@ export async function atualizarPerfilUsuario(uid, { displayName, phone }) {
 
 export const updateUserProfile = atualizarPerfilUsuario;
 
-// Ativa ou desativa as notificações do técnico, salvando no AsyncStorage e no Firestore
+// Atualiza a preferência de notificações.
 export async function definirPreferenciaNotificacaoEventos(uid, habilitado) {
   verificarUsuarioAtual(uid);
   if (typeof habilitado !== 'boolean') {
     throw new Error('Preferência de notificação inválida.');
   }
 
-  // Guarda localmente primeiro para a chave continuar salva mesmo ao recarregar o app
+  // Salva primeiro no aparelho.
   await salvarPreferenciaNotificacaoLocal(uid, habilitado);
 
-  // Tenta salvar também no documento do usuário no Firestore
+  // Atualiza também o perfil no banco.
   const refUsuario = doc(bancoDados, 'usuarios', uid);
   try {
     await updateDoc(
@@ -156,13 +156,13 @@ export async function definirPreferenciaNotificacaoEventos(uid, habilitado) {
         : { notificacoes_eventos: false, pushToken: null }
     );
   } catch (erro) {
-    // Se a regra nova ainda não foi publicada no Firebase, ao menos limpa o pushToken ao desativar
+    // Se as regras ainda não permitirem a alteração, tenta remover o token ao desativar.
     if (erro?.code === 'permission-denied') {
       if (!habilitado) {
         try {
           await updateDoc(refUsuario, { pushToken: null });
         } catch {
-          // Mantém a preferência salva localmente se o token não puder ser atualizado.
+          // A preferência local já foi atualizada.
         }
       }
     } else {
@@ -170,7 +170,7 @@ export async function definirPreferenciaNotificacaoEventos(uid, habilitado) {
     }
   }
 
-  // Ao ativar, registra o dispositivo; ao desativar, cancela alarmes agendados no celular
+  // Registra o dispositivo ou cancela os lembretes.
   if (habilitado) {
     await inicializarNotificacoesDispositivo(uid);
   } else {

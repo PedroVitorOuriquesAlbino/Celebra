@@ -1,4 +1,3 @@
-// src/componentes/Cabecalho.js
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import Feather from '@expo/vector-icons/Feather';
@@ -11,7 +10,7 @@ export default function Cabecalho({
   aoVoltar, 
   mostrarSino = true, 
   aoClicarSino,
-  quantidadeNotificacoes = 0 // <-- Adicionada a propriedade
+  quantidadeNotificacoes = 0
 }) {
   return (
     <View style={estilos.header}>
@@ -85,7 +84,7 @@ const estilos = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  // Estilos do badge (bolinha vermelha)
+  // Badge de notificações.
   badge: {
     position: 'absolute',
     top: -2,

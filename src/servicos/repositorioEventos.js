@@ -1,4 +1,3 @@
-// src/servicos/repositorioEventos.js
 import { arrayUnion, collection, doc, getDoc, getDocs, query, runTransaction, serverTimestamp, setDoc, Timestamp, updateDoc, where, addDoc } from 'firebase/firestore';
 import { autenticacao, bancoDados } from '../configuracao/configuracaoFirebase';
 import { enviarConvitesEvento } from './servicoEscala';
@@ -96,8 +95,7 @@ async function buscarCadastroVinculadoOuCriar(colecao, campoId, empresaId, nome,
         cadastro.id_empresa === empresaId &&
         normalizarTexto(cadastro.nome) === normalizarTexto(nome)
       ) {
-        // Ao editar um evento antigo, o cadastro inativo deve continuar
-        // vinculado ao histórico. Ele não será oferecido em novos eventos.
+        // Mantém o cadastro inativo nos eventos antigos.
         return snapshot.id;
       }
     }

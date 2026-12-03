@@ -61,7 +61,7 @@ export async function enviarConvitesEvento({ idEvento, idEmpresa, profissionais 
   const docEmpresa = await getDoc(doc(bancoDados, 'empresas', idEmpresa));
   const nomeEmpresa = docEmpresa.exists() ? docEmpresa.data().nome_fantasia : 'O Organizador';
 
-  // Busca os dados do evento para compor o texto da notificação externa
+  // Dados usados na notificação.
   const docEvento = await getDoc(doc(bancoDados, 'eventos', idEvento));
   if (!docEvento.exists()) throw new Error('Evento não encontrado; não foi possível enviar os convites.');
   const dadosEvento = docEvento.data();
@@ -126,10 +126,10 @@ export async function enviarConvitesEvento({ idEvento, idEmpresa, profissionais 
     });
   }
 
-  // 1. Salva todos os convites no Firestore
+  // Salva os convites.
   await lote.commit();
 
-  // 2. Dispara a notificação externa para cada técnico escalado
+  // Notifica os profissionais convidados.
   for (const profissional of convidados) {
     const idUsuario = profissional.idUsuario || profissional.id;
     try {

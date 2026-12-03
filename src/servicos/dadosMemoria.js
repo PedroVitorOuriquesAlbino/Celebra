@@ -2,7 +2,7 @@
 const dadosMemoria = {
   empresaId: "empresa_123",
 
-  // 1. Cadastros customizados (Aba Administrando)
+  // Cadastros personalizados.
   tiposEvento: [
     { id: "1", empresaId: "empresa_123", nome: "Casamento" },
     { id: "2", empresaId: "empresa_123", nome: "15 Anos" },
@@ -31,7 +31,7 @@ const dadosMemoria = {
     { id: "2", empresaId: "empresa_123", nome: "Marina Melo", cpf: "222.333.444-55", instagram: "@marinamelo", telefone: "(48) 9952-0412", statusCadastro: "Cadastro completo" }
   ],
 
-  // 2. Eventos cadastrados
+  // Eventos.
   eventos: [
     {
       id: "1",

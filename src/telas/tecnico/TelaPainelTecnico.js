@@ -1,10 +1,4 @@
-// ============================================================================
-// src/telas/tecnico/TelaPainelTecnico.js
-// Painel principal do Técnico: gerencia as abas Início (resumo e agenda mensal
-// com controle de indisponibilidade), Eventos (listagem, busca, filtros de data
-// e ordenação de convocações) e Perfil (dados cadastrais, preferências de
-// notificação e segurança), além de escutar convites e notificações em tempo real.
-// ============================================================================
+// Painel do técnico
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -42,12 +36,10 @@ import Cabecalho from '../../componentes/Cabecalho';
 import FiltroIntervaloDatas, { obterChaveDataLocal } from '../../compartilhado/FiltroIntervaloDatas';
 import SeparadorCampoIcone from '../../compartilhado/SeparadorCampoIcone';
 
-// ============================================================================
-// FUNÇÕES AUXILIARES DE FORMATAÇÃO, CONVERSÃO DE DATAS E MÁSCARAS
-// ============================================================================
+// Formatação e conversão de dados
 
 /**
- * Converte valores de data do Firestore (Timestamp, String ou Date) para objeto Date válido.
+ * Converte o valor recebido em uma data válida.
  */
 function toDate(value) {
   if (!value) return null;
@@ -56,21 +48,21 @@ function toDate(value) {
 }
 
 /**
- * Normaliza textos removendo acentos e convertendo para minúsculas para facilitar buscas.
+ * Prepara o texto para busca, sem diferenciar acentos ou maiúsculas.
  */
 function normalizeSearch(value) {
   return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR');
 }
 
 /**
- * Remove todos os caracteres não numéricos de uma string.
+ * Mantém apenas os números.
  */
 function onlyDigits(value) {
   return String(value || '').replace(/\D/g, '');
 }
 
 /**
- * Aplica máscara de CPF no formato 000.000.000-00.
+ * Formata o CPF.
  */
 function formatCpf(value) {
   const digits = onlyDigits(value).slice(0, 11);
@@ -81,7 +73,7 @@ function formatCpf(value) {
 }
 
 /**
- * Aplica máscara de telefone brasileiro com DDD no formato (00) 00000-0000.
+ * Formata o telefone.
  */
 function formatPhone(value) {
   const digits = onlyDigits(value).slice(0, 11);
@@ -92,7 +84,7 @@ function formatPhone(value) {
 }
 
 /**
- * Extrai até duas iniciais do nome do técnico para exibição no avatar do perfil.
+ * Retorna as iniciais para o avatar.
  */
 function getInitials(value) {
   return String(value || 'Técnico')
@@ -105,7 +97,7 @@ function getInitials(value) {
 }
 
 /**
- * Gera uma chave de data local no padrão AAAA-MM-DD para indexação no calendário da agenda.
+ * Cria uma chave de data para a agenda.
  */
 function getLocalDateKey(value) {
   const year = value.getFullYear();
@@ -115,14 +107,14 @@ function getLocalDateKey(value) {
 }
 
 /**
- * Formata uma data por extenso em português (ex: "15 de novembro de 2026") para o modal da agenda.
+ * Formata a data para exibição na agenda.
  */
 function formatAgendaDate(value) {
   return new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' }).format(value);
 }
 
 /**
- * Formata uma data no padrão curto DD/MM/AAAA para exibição nos cards de evento.
+ * Formata a data dos eventos.
  */
 function formatShortDate(value) {
   const date = toDate(value);
@@ -133,12 +125,8 @@ function formatShortDate(value) {
   return `${d}/${m}/${y}`;
 }
 
-// ============================================================================
-// COMPONENTE PRINCIPAL DO PAINEL DO TÉCNICO
-// ============================================================================
-
 export default function TelaPainelTecnico({ navigation, route, user, onLogout }) {
-  // Estados principais de convocações (assignments), aba ativa e filtros de busca de eventos
+  // Convocações, aba ativa e filtros.
   const [assignments, setAssignments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -149,7 +137,7 @@ export default function TelaPainelTecnico({ navigation, route, user, onLogout })
   const [eventStartDate, setEventStartDate] = useState('');
   const [eventEndDate, setEventEndDate] = useState('');
 
-  // Estados de dados do perfil do técnico, modal de edição e preferência de notificações
+  // Perfil e preferência de notificações.
   const [profile, setProfile] = useState(() => ({
     ...user,
     displayName: user.name || user.displayName || '',
@@ -160,23 +148,23 @@ export default function TelaPainelTecnico({ navigation, route, user, onLogout })
   const [eventsNotificationsEnabled, setEventsNotificationsEnabled] = useState(
     user.notificationPreferences?.eventsAndTeam ?? true
   );
-  // Referência para os ouvintes em tempo real saberem se a chave de notificações está ligada ou desligada
+  // Mantém a preferência atual acessível aos ouvintes.
   const eventsNotificationsEnabledRef = useRef(eventsNotificationsEnabled);
   const [isSavingNotificationPreference, setSavingNotificationPreference] = useState(false);
 
-  // Atualiza a referência sempre que o técnico ligar ou desligar a chave de notificações
+  // Atualiza a preferência nos ouvintes.
   useEffect(() => {
     eventsNotificationsEnabledRef.current = eventsNotificationsEnabled;
   }, [eventsNotificationsEnabled]);
 
-  // Sincroniza o estado inicial da chave quando os dados do usuário carregarem
+  // Sincroniza a preferência ao carregar o perfil.
   useEffect(() => {
     if (typeof user.notificationPreferences?.eventsAndTeam === 'boolean') {
       setEventsNotificationsEnabled(user.notificationPreferences.eventsAndTeam);
     }
   }, [user.notificationPreferences?.eventsAndTeam]);
 
-  // Estados do calendário da agenda mensal e gerenciamento de datas de indisponibilidade
+  // Agenda e indisponibilidades.
   const [agendaMonth, setAgendaMonth] = useState(() => {
     const now = new Date();
     return new Date(now.getFullYear(), now.getMonth(), 1);
@@ -193,14 +181,14 @@ export default function TelaPainelTecnico({ navigation, route, user, onLogout })
   const [isAvailabilityDialogVisible, setAvailabilityDialogVisible] = useState(false);
   const [availabilityDialogContext, setAvailabilityDialogContext] = useState(null);
 
-  // Estados para controle dos modais padronizados de feedback (sucesso e erro)
+  // Mensagens de sucesso e erro.
   const [modalSucessoVisivel, setModalSucessoVisivel] = useState(false);
   const [msgSucesso, setMsgSucesso] = useState({ titulo: '', descricao: '' });
   const [modalErroVisivel, setModalErroVisivel] = useState(false);
   const [msgErro, setMsgErro] = useState({ titulo: '', descricao: '' });
 
   /**
-   * Exibe o modal de confirmação/sucesso com mensagem e título customizados.
+   * Exibe uma mensagem de sucesso.
    */
   const mostrarSucesso = (descricao, titulo = 'Sucesso') => {
     setMsgSucesso({ titulo, descricao });
@@ -208,28 +196,26 @@ export default function TelaPainelTecnico({ navigation, route, user, onLogout })
   };
 
   /**
-   * Exibe o modal de alerta/erro com mensagem e título customizados.
+   * Exibe uma mensagem de erro.
    */
   const mostrarErro = (descricao, titulo = 'Atenção') => {
     setMsgErro({ titulo, descricao });
     setModalErroVisivel(true);
   };
 
-  // --------------------------------------------------------------------------
-  // 1. SINCRONIZAÇÃO DE ROTA, CONVOCAÇÕES E INDISPONIBILIDADES EM TEMPO REAL
-  // --------------------------------------------------------------------------
+  // Navegação e atualizações em tempo real
 
-  // Permite que outra tela (ex: TelaNotificacoes) solicite a abertura de uma aba específica
+  // Abre a aba solicitada por outra tela.
   useEffect(() => {
     if (route?.params?.abaInicial) {
       setActiveTab(route.params.abaInicial);
     }
   }, [route?.params?.abaInicial]);
 
-  // Referência para identificar novos convites pendentes recebidos em tempo real
+  // Guarda os convites anteriores para identificar novos.
   const convitesAnterioresRef = useRef(null);
 
-  // Escuta em tempo real as convocações (convites) do técnico no Firestore
+  // Acompanha as convocações do técnico.
   useEffect(() => {
     setLoading(true);
     const unsubscribe = subscribeToTechnicianAssignments(
@@ -267,7 +253,7 @@ export default function TelaPainelTecnico({ navigation, route, user, onLogout })
     return unsubscribe;
   }, [user.uid]);
 
-  // Escuta em tempo real as datas marcadas como indisponíveis pelo técnico no Firestore
+  // Acompanha as datas indisponíveis.
   useEffect(() => {
     setAvailabilityLoading(true);
     const unsubscribe = subscribeToTechnicianUnavailability(
@@ -285,33 +271,31 @@ export default function TelaPainelTecnico({ navigation, route, user, onLogout })
     return unsubscribe;
   }, [user.uid]);
 
-  // --------------------------------------------------------------------------
-  // 2. SISTEMA DE NOTIFICAÇÕES AUTOMÁTICAS E LEMBRETES DE PROXIMIDADE
-  // --------------------------------------------------------------------------
+  // Notificações e lembretes
   const [notificacoesSistema, setNotificacoesSistema] = useState([]);
   const notificacoesAnterioresRef = useRef(null);
 
-  // Calcula o total de notificações não lidas para exibir no badge do sininho no cabeçalho
+  // Total de notificações não lidas.
   const totalNaoLidas = useMemo(
     () => notificacoesSistema.filter((n) => !n.lida).length,
     [notificacoesSistema]
   );
 
-  // Registra o token push do dispositivo apenas quando as notificações estiverem ativadas
+  // Registra o dispositivo quando as notificações estão ativadas.
   useEffect(() => {
     if (user?.uid && eventsNotificationsEnabled) {
       inicializarNotificacoesDispositivo(user.uid);
     }
   }, [user?.uid, eventsNotificationsEnabled]);
 
-  // Escuta a coleção 'notificacoes' em tempo real
+  // Acompanha as notificações.
   useEffect(() => {
     if (!user?.uid) return;
 
     const cancelarAssinatura = assinarNotificacoesUsuario(
       user.uid,
       (lista) => {
-        // Dispara o banner local no aparelho sempre que uma nova notificação não lida chega
+        // Mostra um aviso quando chega uma notificação nova.
         if (notificacoesAnterioresRef.current !== null && eventsNotificationsEnabledRef.current) {
           const idsAnteriores = new Set(notificacoesAnterioresRef.current.map((n) => n.id));
           const novas = lista.filter((n) => !idsAnteriores.has(n.id) && !n.lida);
@@ -330,7 +314,7 @@ export default function TelaPainelTecnico({ navigation, route, user, onLogout })
     };
   }, [user?.uid]);
 
-  // Avalia automaticamente lembretes de 7 dias, 3 dias antes e no dia do evento ao atualizar a lista
+  // Atualiza os lembretes dos eventos.
   useEffect(() => {
     if (user?.uid && assignments?.length > 0 && eventsNotificationsEnabled) {
       const listaFormatada = assignments.map((a) => ({
@@ -344,29 +328,27 @@ export default function TelaPainelTecnico({ navigation, route, user, onLogout })
     }
   }, [user?.uid, assignments, eventsNotificationsEnabled]);
 
-  // --------------------------------------------------------------------------
-  // 3. LISTAS DERIVADAS (MEMOIZED) PARA RESUMO E AGENDA
-  // --------------------------------------------------------------------------
+  // Listas para o resumo e a agenda
 
-  // Convocações pendentes de resposta do técnico
+  // Convites pendentes.
   const pendingAssignments = useMemo(
     () => assignments.filter((assignment) => assignment.status === 'pending'),
     [assignments]
   );
 
-  // Convocações já aceitas/confirmadas pelo técnico
+  // Convites aceitos.
   const confirmedAssignments = useMemo(
     () => assignments.filter((assignment) => assignment.status === 'accepted'),
     [assignments]
   );
 
-  // Todos os eventos relevantes para exibição no calendário (aceitos e pendentes)
+  // Eventos exibidos na agenda.
   const allAssignmentsForAgenda = useMemo(
     () => assignments.filter((a) => a.status === 'accepted' || a.status === 'pending'),
     [assignments]
   );
 
-  // Dados filtrados para o dia atualmente selecionado no calendário da agenda
+  // Eventos do dia selecionado.
   const selectedAgendaDateKey = getLocalDateKey(selectedAgendaDay);
   const selectedDayAssignments = allAssignmentsForAgenda.filter((assignment) => {
     const date = toDate(assignment.eventDate);
@@ -387,12 +369,10 @@ export default function TelaPainelTecnico({ navigation, route, user, onLogout })
   const cannotMarkUnavailableOnSelectedDay =
     !selectedDateUnavailable && (hasAcceptedAssignmentOnSelectedDay || hasPendingAssignmentOnSelectedDay);
 
-  // --------------------------------------------------------------------------
-  // 4. AÇÕES DE PERFIL, PREFERÊNCIAS, SEGURANÇA E AGENDA
-  // --------------------------------------------------------------------------
+  // Perfil e agenda
 
   /**
-   * Preenche o formulário de edição com os dados atuais do técnico e abre o modal de perfil.
+   * Abre a edição do perfil com os dados atuais.
    */
   const openProfileEditor = () => {
     setProfileForm({
@@ -404,8 +384,7 @@ export default function TelaPainelTecnico({ navigation, route, user, onLogout })
   };
 
   /**
-   * Valida e salva as alterações de nome e telefone do perfil do técnico no Firestore.
-   * O CPF não pode ser alterado após a criação da conta.
+   * Salva as alterações do perfil. O CPF não pode ser alterado.
    */
   const saveProfile = async () => {
     if (!profileForm.displayName.trim()) {
@@ -429,7 +408,7 @@ export default function TelaPainelTecnico({ navigation, route, user, onLogout })
   };
 
   /**
-   * Atualiza a preferência de recebimento de notificações de eventos e equipe.
+   * Atualiza a preferência de notificações.
    */
   const changeEventsNotificationPreference = async (enabled) => {
     const previousValue = eventsNotificationsEnabled;
@@ -453,7 +432,7 @@ export default function TelaPainelTecnico({ navigation, route, user, onLogout })
   };
 
   /**
-   * Envia um e-mail de redefinição de senha via Firebase Auth para o endereço da conta logada.
+   * Envia um link para redefinir a senha.
    */
   const sendPasswordReset = async () => {
     if (!profile.email) {
@@ -469,7 +448,7 @@ export default function TelaPainelTecnico({ navigation, route, user, onLogout })
   };
 
   /**
-   * Navega entre os meses do calendário da agenda (+1 para próximo mês, -1 para mês anterior).
+   * Muda o mês exibido na agenda.
    */
   const changeAgendaMonth = (amount) => {
     const nextMonth = new Date(agendaMonth.getFullYear(), agendaMonth.getMonth() + amount, 1);
@@ -479,8 +458,7 @@ export default function TelaPainelTecnico({ navigation, route, user, onLogout })
   };
 
   /**
-   * Abre o modal de confirmação para adicionar ou remover indisponibilidade no dia selecionado,
-   * bloqueando caso já exista um evento confirmado ou convite pendente naquela data.
+   * Abre a confirmação para alterar a disponibilidade do dia.
    */
   const openAvailabilityDialog = () => {
     if (!selectedDateUnavailable && hasAcceptedAssignmentOnSelectedDay) {
@@ -502,7 +480,7 @@ export default function TelaPainelTecnico({ navigation, route, user, onLogout })
   };
 
   /**
-   * Confirma a marcação ou remoção de indisponibilidade do técnico na data selecionada.
+   * Salva a alteração de disponibilidade.
    */
   const confirmAvailabilityChange = async () => {
     if (!availabilityDialogWasUnavailable && (hasAcceptedAssignmentOnSelectedDay || hasPendingAssignmentOnSelectedDay)) {
@@ -531,7 +509,7 @@ export default function TelaPainelTecnico({ navigation, route, user, onLogout })
   };
 
   /**
-   * Serializa os campos de data da convocação e navega para a tela de detalhes do evento.
+   * Abre os detalhes do evento.
    */
   const openEventDetails = (assignment) => {
     const serializableAssignment = {
@@ -543,13 +521,10 @@ export default function TelaPainelTecnico({ navigation, route, user, onLogout })
     navigation.navigate('TechnicianEventDetails', { assignment: serializableAssignment });
   };
 
-  // --------------------------------------------------------------------------
-  // 5. FUNÇÕES DE RENDERIZAÇÃO DAS SEÇÕES E ABAS (INÍCIO, AGENDA, EVENTOS, PERFIL)
-  // --------------------------------------------------------------------------
+  // Seções da tela
 
   /**
-   * Renderiza o calendário mensal interativo da agenda do técnico, a legenda de cores,
-   * o botão de controle de indisponibilidade e a lista de eventos do dia selecionado.
+   * Exibe a agenda e os eventos do dia selecionado.
    */
   const renderAgenda = () => {
     const today = new Date();
@@ -560,7 +535,7 @@ export default function TelaPainelTecnico({ navigation, route, user, onLogout })
     const leadingDays = firstDayOfMonth.getDay();
     const totalCells = Math.ceil((leadingDays + daysInMonth) / 7) * 7;
 
-    // Monta as células da grade do calendário combinando dias do mês, eventos e indisponibilidades
+    // Monta os dias do calendário com seus eventos e status.
     const calendarDays = Array.from({ length: totalCells }, (_, index) => {
       const date = new Date(agendaMonth.getFullYear(), agendaMonth.getMonth(), index - leadingDays + 1);
       const dateKey = getLocalDateKey(date);
@@ -591,7 +566,7 @@ export default function TelaPainelTecnico({ navigation, route, user, onLogout })
       <View style={styles.agendaSectionContainer}>
         <Text style={styles.sectionTitle}>Sua Agenda</Text>
         <View style={styles.agendaCalendarCard}>
-          {/* Cabeçalho de navegação entre meses do calendário */}
+          {/* Navegação entre meses */}
           <View style={styles.agendaCalendarHeader}>
             <Text style={styles.agendaMonthTitle}>{monthTitleCapitalized}</Text>
             <View style={styles.agendaMonthControls}>
@@ -604,7 +579,7 @@ export default function TelaPainelTecnico({ navigation, route, user, onLogout })
             </View>
           </View>
 
-          {/* Cabeçalho dos dias da semana */}
+          {/* Dias da semana */}
           <View style={styles.agendaWeekdays}>
             {['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map((day) => (
               <Text key={day} style={styles.agendaWeekday}>
@@ -613,7 +588,7 @@ export default function TelaPainelTecnico({ navigation, route, user, onLogout })
             ))}
           </View>
 
-          {/* Grade de dias do mês */}
+          {/* Dias do mês */}
           <View style={styles.agendaCalendarGrid}>
             {calendarDays.map((day) => (
               <TouchableOpacity
@@ -627,7 +602,7 @@ export default function TelaPainelTecnico({ navigation, route, user, onLogout })
                   }
                 }}
               >
-                {/* Círculo indicador de status do dia (confirmado, pendente, indisponível ou selecionado) */}
+                {/* Status do dia */}
                 <View
                   style={[
                     styles.agendaDayCircle,
@@ -655,7 +630,7 @@ export default function TelaPainelTecnico({ navigation, route, user, onLogout })
             ))}
           </View>
 
-          {/* Legenda visual de cores da agenda */}
+          {/* Legenda da agenda */}
           <View style={styles.agendaLegend}>
             <View style={[styles.agendaLegendDot, styles.agendaLegendEvent]} />
             <Text style={styles.agendaLegendText}>Confirmado</Text>
@@ -666,7 +641,7 @@ export default function TelaPainelTecnico({ navigation, route, user, onLogout })
           </View>
         </View>
 
-        {/* Botão para marcar ou remover indisponibilidade no dia selecionado */}
+        {/* Indisponibilidade do dia */}
         <TouchableOpacity
           style={[
             styles.agendaAvailabilityButton,
@@ -691,7 +666,7 @@ export default function TelaPainelTecnico({ navigation, route, user, onLogout })
 
         {availabilityError ? <Text style={styles.errorText}>{availabilityError}</Text> : null}
 
-        {/* Lista de eventos agendados na data clicada pelo técnico */}
+        {/* Eventos do dia */}
         {isAgendaDaySelected && selectedDayAssignments.length > 0 && (
           <View style={styles.agendaDayEventsContainer}>
             <Text style={styles.agendaSectionTitle}>Eventos do dia</Text>
@@ -737,8 +712,7 @@ export default function TelaPainelTecnico({ navigation, route, user, onLogout })
   };
 
   /**
-   * Renderiza a aba Início ('home'), composta pelos cartões de resumo rápido
-   * (eventos pendentes e eventos aceitos) seguidos pelo calendário da agenda.
+   * Exibe o resumo e a agenda.
    */
   const renderHome = () => (
     <>
@@ -772,8 +746,7 @@ export default function TelaPainelTecnico({ navigation, route, user, onLogout })
   );
 
   /**
-   * Renderiza a aba Eventos ('events') com barra de busca textual, filtro por intervalo
-   * de datas, botão de ordenação cronológica e alternância entre aceitos e pendentes.
+   * Exibe e filtra os eventos.
    */
   const renderEvents = () => {
     const eventFilters = [
@@ -783,7 +756,7 @@ export default function TelaPainelTecnico({ navigation, route, user, onLogout })
     const statusByFilter = { mine: 'accepted', pending: 'pending' };
     const searchTerms = normalizeSearch(eventSearch).split(/\s+/).filter(Boolean);
 
-    // Filtra as convocações por status, período de datas e termos pesquisados, ordenando por data
+    // Aplica os filtros e ordena os eventos.
     const visibleAssignments = assignments
       .filter((assignment) => assignment.status === statusByFilter[eventFilter])
       .filter((assignment) => {
@@ -813,7 +786,7 @@ export default function TelaPainelTecnico({ navigation, route, user, onLogout })
         return eventSortAscending ? comparison : -comparison;
       });
 
-    // Agrupa os eventos por mês/ano para mostrar o cabeçalho certo em cada mês da lista
+    // Agrupa os eventos por mês.
     const eventosAgrupadosPorMes = [];
     for (const assignment of visibleAssignments) {
       const chaveData = obterChaveDataLocal(assignment.eventDate);
@@ -834,7 +807,7 @@ export default function TelaPainelTecnico({ navigation, route, user, onLogout })
 
     return (
       <>
-        {/* Controles de busca por texto, filtro por período e ordenação */}
+        {/* Busca e filtros */}
         <View style={styles.eventSearchControls}>
           <View style={styles.eventSearchBox}>
             <Feather name="search" size={18} color={COLORS.textMuted} />
@@ -882,7 +855,7 @@ export default function TelaPainelTecnico({ navigation, route, user, onLogout })
           </TouchableOpacity>
         </View>
 
-        {/* Pílulas de filtro por categoria (Aceitos / Pendentes) */}
+        {/* Categorias */}
         <View style={styles.eventFilters}>
           {eventFilters.map((filter) => {
             const selected = eventFilter === filter.key;
@@ -901,7 +874,7 @@ export default function TelaPainelTecnico({ navigation, route, user, onLogout })
           })}
         </View>
 
-        {/* Listagem dos cartões de eventos ou estado vazio */}
+        {/* Eventos ou estado vazio */}
         {loading ? (
           <ActivityIndicator color={COLORS.buttonGold} style={styles.loader} />
         ) : error ? (
@@ -939,7 +912,7 @@ export default function TelaPainelTecnico({ navigation, route, user, onLogout })
   };
 
   /**
-   * Renderiza o cartão individual de um evento na listagem da aba Eventos.
+   * Exibe um evento na lista.
    */
   const renderEventCard = (assignment) => {
     return (
@@ -993,8 +966,7 @@ export default function TelaPainelTecnico({ navigation, route, user, onLogout })
   };
 
   /**
-   * Renderiza a aba Perfil ('profile') com informações pessoais do técnico,
-   * chave de notificações, redefinição de senha, botão de teste de notificação e logout.
+   * Exibe os dados e as opções do perfil.
    */
   const renderProfile = () => (
     <>
@@ -1073,9 +1045,7 @@ export default function TelaPainelTecnico({ navigation, route, user, onLogout })
     </>
   );
 
-  // --------------------------------------------------------------------------
-  // 6. RENDERIZAÇÃO PRINCIPAL DA TELA E MODAIS (JSX)
-  // --------------------------------------------------------------------------
+  // Tela e modais
   return (
     <View style={styles.screen}>
       {/* CABEÇALHO SUPERIOR COM CONTADOR DE NOTIFICAÇÕES NÃO LIDAS */}

@@ -13,14 +13,14 @@ const configuracaoFirebase = {
   appId: process.env.EXPO_PUBLIC_FIREBASE_APP_ID,
 };
 
-// Validação para checar se as variáveis foram carregadas
+// Confere se as variáveis do Firebase foram informadas.
 export const firebaseEstaConfigurado = Boolean(
   configuracaoFirebase.apiKey &&
   configuracaoFirebase.projectId
 );
 export const isFirebaseConfigured = firebaseEstaConfigurado;
 
-// Evita inicializar o Firebase repetidas vezes durante o Fast Refresh do Expo
+// Evita reinicializar o Firebase durante o Fast Refresh.
 const app = getApps().length === 0 ? initializeApp(configuracaoFirebase) : getApp();
 
 function obterAutenticacao(aplicativo) {

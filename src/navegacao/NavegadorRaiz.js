@@ -4,12 +4,7 @@ import NavegadorOrganizador from './NavegadorOrganizador';
 import NavegadorTecnico from './NavegadorTecnico';
 import TelaVinculoEmpresa from '../telas/autenticacao/TelaVinculoEmpresa';
 
-/**
- * Navegador Raiz que orquestra a sessão do usuário:
- * 1. Sem usuário conectado -> NavegadorAutenticacao (Login / Registro)
- * 2. Conectado como técnico -> NavegadorTecnico
- * 3. Conectado como organizador / administrador -> NavegadorOrganizador (Figma)
- */
+// Escolhe as telas de acordo com a sessão e o perfil do usuário.
 export default function NavegadorRaiz({ currentUser, setCurrentUser, onLogout }) {
   if (!currentUser) {
     return (
@@ -34,7 +29,7 @@ export default function NavegadorRaiz({ currentUser, setCurrentUser, onLogout })
     return <NavegadorTecnico user={currentUser} onLogout={onLogout} />;
   }
 
-  // Padrão para organizador / administrador
+  // Organizador
   return <NavegadorOrganizador usuario={currentUser} setCurrentUser={setCurrentUser} onLogout={onLogout} />;
 }
 

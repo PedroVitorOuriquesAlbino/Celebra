@@ -1,14 +1,8 @@
-// ============================================================================
-// src/estilos/estilosDetalhesEventoTecnico.js
-// Folha de estilos da tela de Detalhes do Evento e Resposta de Convocação
-// do Técnico, com suporte a rolagem Web e modais de feedback.
-// ============================================================================
-
 import { Platform, StyleSheet } from 'react-native';
 import { CORES, FONTES } from '../tema/cores';
 
 export const estilosDetalhesEventoTecnico = StyleSheet.create({
-  // Container raiz da tela (trava em 100vh na Web para habilitar rolagem interna)
+  // Tela
   screen: {
     flex: 1,
     minHeight: 0,
@@ -18,7 +12,7 @@ export const estilosDetalhesEventoTecnico = StyleSheet.create({
       : {}),
   },
 
-  // Cabeçalho superior escuro com botão voltar e botão de notificações
+  // Cabeçalho
   header: { flexShrink: 0, backgroundColor: CORES.bgHeaderDark, paddingHorizontal: 20, paddingTop: 45, paddingBottom: 25 },
   headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   backButton: { flexDirection: 'row', alignItems: 'center', gap: 15 },
@@ -32,7 +26,7 @@ export const estilosDetalhesEventoTecnico = StyleSheet.create({
     justifyContent: 'center',
   },
 
-  // Área de rolagem principal do conteúdo do evento
+  // Conteúdo
   body: {
     flex: 1,
     minHeight: 0,
@@ -45,18 +39,18 @@ export const estilosDetalhesEventoTecnico = StyleSheet.create({
     paddingBottom: 40,
   },
 
-  // Subtítulo informativo sobre o status da convocação
+  // Texto auxiliar
   subtitleText: { color: '#334155', fontFamily: FONTES.body, fontSize: 14, marginBottom: 15 },
   boldText: { fontFamily: FONTES.bold },
 
-  // Card principal de resumo do evento (tipo, título, função, data, horário e convidados)
+  // Resumo do evento
   mainEventCard: { padding: 0, marginBottom: 20 },
   mainEventCardContent: { padding: 20 },
   tipoBadgeDetalhe: { fontFamily: FONTES.bold, fontSize: 13, fontWeight: '700', color: '#2F80A8', marginBottom: 4 },
   tituloEventoDetalhe: { fontFamily: FONTES.bold, color: CORES.textNavy, fontSize: 24, marginBottom: 4 },
   funcaoDetalhe: { fontFamily: FONTES.semibold, color: '#64748B', fontSize: 14, marginBottom: 16 },
 
-  // Quadro interno de informações rápidas (Data, Horário e Quantidade de Convidados)
+  // Informações do evento
   infoBox: {
     backgroundColor: '#F8FAFC',
     borderRadius: 12,
@@ -98,7 +92,7 @@ export const estilosDetalhesEventoTecnico = StyleSheet.create({
     fontSize: 15,
   },
 
-  // Títulos de seção e cartões genéricos
+  // Seções e cartões
   sectionTitle: { fontFamily: FONTES.bold, color: CORES.textNavy, fontSize: 18, marginBottom: 12, marginTop: 8 },
   card: {
     backgroundColor: CORES.cardWhite,
@@ -109,7 +103,7 @@ export const estilosDetalhesEventoTecnico = StyleSheet.create({
     marginBottom: 16,
   },
 
-  // Estilos de informações de local
+  // Locais
   placeTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 9 },
   placeType: { fontFamily: FONTES.bold, color: CORES.textMuted, fontSize: 16 },
   placeName: { fontFamily: FONTES.bold, color: CORES.textNavy, fontSize: 18, marginTop: 4 },
@@ -127,7 +121,7 @@ export const estilosDetalhesEventoTecnico = StyleSheet.create({
 
   noteText: { fontFamily: FONTES.body, color: CORES.textMuted, fontSize: 13, lineHeight: 20 },
 
-  // Lista de integrantes confirmados na equipe do evento
+  // Equipe
   personRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -156,7 +150,7 @@ export const estilosDetalhesEventoTecnico = StyleSheet.create({
   personName: { fontFamily: FONTES.bold, color: CORES.textNavy, fontSize: 15, fontWeight: '700' },
   personMeta: { fontFamily: FONTES.body, color: CORES.textMuted, fontSize: 13, marginTop: 2 },
 
-  // Cartão destacado de Notas da Produção
+  // Notas da produção
   productionNotesCard: {
     backgroundColor: '#102B46',
     borderRadius: 16,
@@ -190,7 +184,7 @@ export const estilosDetalhesEventoTecnico = StyleSheet.create({
 
   sectionHint: { fontFamily: FONTES.body, color: CORES.textMuted, fontSize: 13, marginBottom: 12 },
 
-  // Barra inferior em fluxo flex para responder convocação pendente sem sobrepor o conteúdo
+  // Ações da convocação
   bottomActionArea: {
     flexShrink: 0,
     backgroundColor: '#FFF',
@@ -224,10 +218,10 @@ export const estilosDetalhesEventoTecnico = StyleSheet.create({
   btnRejectText: { fontFamily: FONTES.bold, fontSize: 15, color: '#EF4444' },
   disclaimer: { fontFamily: FONTES.body, fontSize: 11, color: '#94A3B8', textAlign: 'center', lineHeight: 16 },
 
-  // Container centralizado de carregamento inicial
+  // Carregamento
   center: { flex: 1, backgroundColor: '#F3F5F8', alignItems: 'center', justifyContent: 'center', padding: 24 },
 
-  // Modais padronizados de feedback (Sucesso e Erro)
+  // Mensagens de sucesso e erro
   feedbackModalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.5)',

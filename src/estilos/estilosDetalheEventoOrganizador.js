@@ -1,5 +1,3 @@
-// src/estilos/estilosDetalheEventoOrganizador.js
-
 import { StyleSheet } from 'react-native';
 import { CORES, FONTES } from '../tema/cores';
 
